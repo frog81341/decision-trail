@@ -10,33 +10,33 @@ pre{background:#172B4D;color:#E9F2FF;padding:16px 20px;border-radius:10px;font-s
 .q{font-size:30px;font-style:italic;color:#44546F;border-left:6px solid #E2B203;padding-left:20px;margin:24px 0}
 </style></head><body>
 <div class="s" id="title"><div style="margin-top:110px"><span class="tag">Forge</span><span class="tag">Jira</span><span class="tag">Rovo agent</span><span class="tag">Rovo MCP</span></div>
-<h1 style="margin-top:28px">Decision Trail</h1><p class="sub">Stop re-arguing what your team already decided.</p></div>
+<h1 style="margin-top:28px">Decision Trail</h1><p class="sub">Software teams bury decisions in Jira comments. Months later, a teammate — or a coding agent — undoes one, and nobody sees the reason until something breaks.</p></div>
 <div class="s" id="problem"><h2>The problem</h2>
 <p class="q">“Wait, didn't we already decide this?”</p>
 <ul><li>Decisions live in comment number 14 of a Jira thread.</li><li>Someone new reverses one without knowing the reason.</li><li>The team pays for the same debate, or the same outage, twice.</li></ul></div>
 <div class="s" id="agent"><h2>Built for agents too: Rovo agent + MCP tools</h2><div class="cols"><div>
-<ul style="margin-top:0"><li><b>Decision Keeper</b> Rovo agent</li><li>4 actions, also exposed through <b>rovo:mcp</b>:<br>get-issue-decisions<br>check-proposal<br>record-decision<br>search-decisions</li><li>Any MCP client (Claude, Cursor…) can ask “does this change undo a decision?” before it writes code.</li></ul></div>
+<ul style="margin-top:0"><li><b>Decision Keeper</b> Rovo agent</li><li>4 actions, also exposed through <b>rovo:mcp</b>:<br>get-issue-decisions<br>check-proposal<br>record-decision<br>search-decisions</li><li>In Rovo Studio, add the tools from <b>Connected apps → Decision Trail</b>. Official docs also describe an external MCP client path we have not completed.</li></ul></div>
 <div><p style="font-size:18px;margin:0 0 6px;color:#44546F">get-issue-decisions on the sample thread:</p><pre id="json"></pre></div></div></div>
-<div class="s" id="mcp"><h2>Atlassian MCP: check a change before code is written</h2>
+<div class="s" id="mcp"><h2>Rovo MCP tools: check a change before work starts</h2>
 <div class="cols"><div>
 <ul style="margin-top:0">
 <li>Module: <b>rovo:mcp</b> “Decision Trail MCP”</li>
 <li>Tools: <code>get-issue-decisions</code>, <code>check-proposal</code>, <code>record-decision</code>, <code>search-decisions</code></li>
-<li>Endpoint: <code>https://mcp.atlassian.com/forge/&lt;appId&gt;</code></li>
+<li>In Rovo Studio: <b>Add tools → Connected apps → Decision Trail</b> (verified)</li>
+<li>External clients: Forge docs describe <code>mcp.atlassian.com/forge/&lt;appId&gt;</code> after an admin enables exposure; we have not completed that flow</li>
 <li>Open-source skill: <code>skills/decision-trail/SKILL.md</code></li>
-<li>A coding agent calls <b>check-proposal</b> before it writes a change.</li>
 </ul></div>
-<div><p style="font-size:18px;margin:0 0 6px;color:#44546F">check-proposal on “Move checkout sessions to Postgres”:</p>
+<div><p style="font-size:18px;margin:0 0 6px;color:#44546F">A custom Rovo Studio agent calling check-proposal on “Move checkout sessions from Redis to Postgres”:</p>
 <pre>verdict: conflict
 matches:
   - decisionId: PLAT-D001
     level: high
-    why: The proposal changes
-         what PLAT-D001 settled
-         (checkout, sessions, redis,
-          postgres)
-    rationale: Postgres added 40 ms p95
-    author: (the person who decided)</pre>
+    rationale: Postgres added 40 ms
+               p95 latency in the load test
+    why: The proposal changes what
+         PLAT-D001 settled
+  - decisionId: PLAT-D002
+    level: medium</pre>
 </div></div></div>
 <div class="s" id="how"><h2>How it works</h2><ul>
 <li>Reads the issue, its comments and up to 5 linked issues <b>as the current user</b>.</li>

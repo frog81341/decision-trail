@@ -2,7 +2,7 @@
 name: decision-trail
 description: Check a proposed code or design change against a Jira project's decision ledger, or recall what a team already decided on a Jira issue, before writing code that might undo a past decision. Use when the user is about to change architecture, infrastructure, or a previously agreed approach, or asks what was decided and why.
 license: MIT
-compatibility: Requires the Decision Trail Forge app installed on the Jira site, with its Rovo MCP tools enabled. Connect at https://mcp.atlassian.com/forge/73e18e01-6f06-4db7-906a-7432bbef9fb9
+compatibility: Requires the Decision Trail Forge app installed on the Jira site. In Rovo Studio the four tools appear under Add tools → Connected apps → Decision Trail. A documented (unverified by us) external endpoint is https://mcp.atlassian.com/forge/73e18e01-6f06-4db7-906a-7432bbef9fb9
 metadata:
   author: frog81341
   forge-app-id: 73e18e01-6f06-4db7-906a-7432bbef9fb9
@@ -16,14 +16,13 @@ The Decision Trail Forge app exposes four MCP tools via `rovo:mcp`. This file te
 
 ## Connect
 
-1. A site admin enables external MCP exposure for the Decision Trail app (Atlassian Administration → Apps → Sites → the site → Connected apps → Decision Trail → turn on the tools).
-2. Add this remote MCP server in the client:
+**In Rovo Studio (this is the path we have used).** Open or create a custom agent, choose **Add tools**, and under **Connected apps** select **Decision Trail**. The four tools listed below appear there. Add the ones you need. The bundled **Decision Keeper** Rovo agent uses the same actions. When the agent runs a tool, Rovo Chat shows an "Invoking tool: …" line.
 
-   `https://mcp.atlassian.com/forge/73e18e01-6f06-4db7-906a-7432bbef9fb9`
+**From a third-party MCP client (documented by Atlassian; we have not completed this flow).** Official Forge docs for the `rovo:mcp` module say you can also connect the tools to a third-party, MCP-compatible client. External exposure is described as off by default. An admin is told to enable it in Atlassian Administration under **Apps → Sites → the site → Connected apps**, opening this Forge app's details and turning on the tools to expose, per installation. Then add this remote MCP server:
 
-3. Complete the OAuth consent, picking the site where the app is installed.
+`https://mcp.atlassian.com/forge/73e18e01-6f06-4db7-906a-7432bbef9fb9`
 
-The same four tools are also available to custom agents in Rovo Studio, and to the bundled **Decision Keeper** Rovo agent, without external exposure.
+and complete the OAuth 2.1 consent screen, picking a site where the app is installed and exposure is enabled. Tools then run with the signed-in user's Jira permissions. We have not walked this path on our demo site. The Administration → **Connectors → Atlassian MCP server** domain and permission settings we did see belong to Atlassian's own MCP server (`https://mcp.atlassian.com/v2/mcp`), not specifically to this Forge app.
 
 ## Tools
 

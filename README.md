@@ -63,13 +63,13 @@ Write decisions the way teams already do: `Decision: … because …`, `We agree
 
 The `rovo:mcp` module ("Decision Trail MCP") exposes the same four actions as tools.
 
-- **Rovo Studio:** add the Decision Trail tools to a custom agent.
-- **Third-party MCP clients** (Cursor, Claude, and others): a site admin first enables external exposure (Atlassian Administration → Apps → Sites → the site → Connected apps → Decision Trail → turn the tools on). Then add this remote MCP server:
+- **Rovo Studio (verified on our demo site).** In Rovo Studio, open a custom agent, choose **Add tools**, and under **Connected apps** select **Decision Trail**. The four tools appear there. A custom agent can then call them — in our recording, Rovo Chat showed "Invoking tool: Search decision ledger" and "Invoking tool: Check proposal against decisions", then a conflict on PLAT-D001. The bundled **Decision Keeper** agent uses the same actions.
+- **Third-party MCP clients (documented; we have not completed this flow).** Official Forge docs for the `rovo:mcp` module say tools can also be connected to third-party, MCP-compatible clients. External exposure is described as off by default. An admin is told to enable it in Atlassian Administration under **Apps → Sites → the site → Connected apps**, opening the Forge app's details and turning on the tools to expose, per installation. Clients then add:
 
   `https://mcp.atlassian.com/forge/73e18e01-6f06-4db7-906a-7432bbef9fb9`
 
-  The client opens an OAuth consent screen; pick the site where the app is installed. After that, call `check-proposal` before writing a change that might undo a team decision.
-- **Open-source skill:** `skills/decision-trail/SKILL.md` follows the Agent Skills format. Third-party agents can load it to learn when to use the four tools. The official Codegeist bonus for Atlassian MCP explicitly allows this combination.
+  and complete an OAuth 2.1 consent screen, picking a site where the app is installed and exposure is enabled. We have not walked that path on the demo site. Under Administration → **Connectors** we found the **Atlassian MCP server** domain and permission settings (those govern Atlassian's own server at `https://mcp.atlassian.com/v2/mcp`). We did not find a per-app Decision Trail toggle there.
+- **Open-source skill:** `skills/decision-trail/SKILL.md` follows the Agent Skills format. Third-party agents can load it to learn when to use the four tools. The official Codegeist bonus for Atlassian MCP allows this combination.
 
 The manifest also sets `app.rovo` metadata (`tag: dtrail`) so agents can discover the tools. This field is required for `rovo:mcp` apps from 5 January 2027 (the first day of judging).
 
