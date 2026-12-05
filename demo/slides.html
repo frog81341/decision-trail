@@ -17,6 +17,27 @@ pre{background:#172B4D;color:#E9F2FF;padding:16px 20px;border-radius:10px;font-s
 <div class="s" id="agent"><h2>Built for agents too: Rovo agent + MCP tools</h2><div class="cols"><div>
 <ul style="margin-top:0"><li><b>Decision Keeper</b> Rovo agent</li><li>4 actions, also exposed through <b>rovo:mcp</b>:<br>get-issue-decisions<br>check-proposal<br>record-decision<br>search-decisions</li><li>Any MCP client (Claude, Cursor…) can ask “does this change undo a decision?” before it writes code.</li></ul></div>
 <div><p style="font-size:18px;margin:0 0 6px;color:#44546F">get-issue-decisions on the sample thread:</p><pre id="json"></pre></div></div></div>
+<div class="s" id="mcp"><h2>Atlassian MCP: check a change before code is written</h2>
+<div class="cols"><div>
+<ul style="margin-top:0">
+<li>Module: <b>rovo:mcp</b> “Decision Trail MCP”</li>
+<li>Tools: <code>get-issue-decisions</code>, <code>check-proposal</code>, <code>record-decision</code>, <code>search-decisions</code></li>
+<li>Endpoint: <code>https://mcp.atlassian.com/forge/&lt;appId&gt;</code></li>
+<li>Open-source skill: <code>skills/decision-trail/SKILL.md</code></li>
+<li>A coding agent calls <b>check-proposal</b> before it writes a change.</li>
+</ul></div>
+<div><p style="font-size:18px;margin:0 0 6px;color:#44546F">check-proposal on “Move checkout sessions to Postgres”:</p>
+<pre>verdict: conflict
+matches:
+  - decisionId: PLAT-D001
+    level: high
+    why: The proposal changes
+         what PLAT-D001 settled
+         (checkout, sessions, redis,
+          postgres)
+    rationale: Postgres added 40 ms p95
+    author: (the person who decided)</pre>
+</div></div></div>
 <div class="s" id="how"><h2>How it works</h2><ul>
 <li>Reads the issue, its comments and up to 5 linked issues <b>as the current user</b>.</li>
 <li>Finds decisions, reversals and open questions with deterministic rules: no LLM bill, same answer every time.</li>

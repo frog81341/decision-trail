@@ -1,6 +1,6 @@
 import { invoke, router } from '@forge/bridge';
 
-const state = { tab: 'trail', trail: null, ledger: null, check: null, busy: false, error: null };
+const state = { tab: 'trail', trail: null, ledger: null, check: null, ledgerQuery: '', busy: false, error: null };
 const $app = document.getElementById('app');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -69,19 +69,29 @@ function viewCheck() {
         <p>${esc(m.decision)}</p>
         ${m.rationale ? `<p class="meta">Because: ${esc(m.rationale)}</p>` : ''}
         <p class="meta">${esc(m.why)} · ${esc(m.author)} · ${day(m.created)} ${m.issueKey ? `· ${esc(m.issueKey)}` : ''}</p>
-      </div>`).join('')}` : ''}`;
+      </div>`).join('')}
+      ${c.verdict === 'conflict' && c.matches[0] ? `<p class="next">Next step: talk to ${esc(c.matches[0].author)} about ${esc(c.matches[0].decisionId)}, or record a new decision, before starting work.</p>` : ''}` : ''}
+    <p class="hint">Coding agents can run this check too. Add the Decision Trail MCP tools, or the open-source skill in the GitHub repo, and call <code>check-proposal</code> before writing the change. Ctrl or ⌘ + Enter also runs the check.</p>`;
 }
 
 function viewLedger() {
   const l = state.ledger;
   if (!l) return '<div class="loading">Loading ledger…</div>';
   if (!l.records.length) return '<div class="empty">No decisions pinned yet. Pin one from the Decision trail tab, or ask the Decision Keeper agent in Rovo to record one.</div>';
-  return l.records.map((r) => `<div class="card ${r.status}">
+  const q = (state.ledgerQuery || '').trim().toLowerCase();
+  const records = q
+    ? l.records.filter((r) => `${r.id} ${r.text} ${r.rationale || ''} ${r.author} ${r.issueKey || ''}`.toLowerCase().includes(q))
+    : l.records;
+  const search = `<input id="ledger-q" type="search" placeholder="Search this project's ledger…" value="${esc(state.ledgerQuery || '')}" aria-label="Search the decision ledger">`;
+  const body = records.length
+    ? records.map((r) => `<div class="card ${r.status}">
     <p><span class="badge ${r.status}">${r.status}</span><strong>${esc(r.id)}</strong> <span class="meta">${esc(r.issueKey || '')}</span></p>
     <p>${esc(r.text)}</p>${r.rationale ? `<p class="meta">Because: ${esc(r.rationale)}</p>` : ''}
     <div class="row"><span class="meta">${esc(r.author)} · ${day(r.created)} · via ${esc(r.source)}</span>
     ${r.status === 'active' ? `<button class="btn" data-supersede="${esc(r.id)}">Mark superseded</button>` : ''}</div>
-  </div>`).join('');
+  </div>`).join('')
+    : `<div class="empty">No ledger entries match “${esc(state.ledgerQuery)}”.</div>`;
+  return search + body;
 }
 
 function render() {
@@ -117,6 +127,25 @@ $app.addEventListener('click', async (ev) => {
     state.busy = true; render();
     try { state.check = await invoke('check', { proposal }); } catch (e) { toast(e.message); }
     state.busy = false; render();
+  }
+});
+
+$app.addEventListener('input', (ev) => {
+  if (ev.target.id !== 'ledger-q') return;
+  state.ledgerQuery = ev.target.value;
+  const pos = ev.target.selectionStart;
+  render();
+  const el = document.getElementById('ledger-q');
+  if (el) {
+    el.focus();
+    try { el.setSelectionRange(pos, pos); } catch (e) { /* some browsers reject on type=search */ }
+  }
+});
+
+$app.addEventListener('keydown', (ev) => {
+  if (ev.target.id === 'proposal' && (ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
+    ev.preventDefault();
+    document.getElementById('run-check')?.click();
   }
 });
 

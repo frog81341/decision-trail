@@ -33,3 +33,9 @@ textarea:focus { outline:none; border-color:var(--blue); }
 .verdict.conflict { background:#FFECEB; color:#AE2E24; } .verdict.review { background:#FFF7D6; color:#7F5F01; } .verdict.clear { background:#DCFFF1; color:#216E4E; }
 a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
 .toast { position:fixed; bottom:12px; right:12px; background:var(--ink); color:#fff; padding:8px 12px; border-radius:6px; font-size:13px; }
+
+input[type="search"] { width:100%; font:inherit; padding:8px; border:2px solid var(--line); border-radius:4px; margin-bottom:10px; }
+input[type="search"]:focus { outline:none; border-color:var(--blue); }
+.hint { font-size:12px; color:var(--sub); margin-top:12px; padding:8px 10px; background:var(--bg); border-radius:6px; line-height:1.45; }
+.hint code { font-size:11px; background:#F1F2F4; padding:1px 4px; border-radius:3px; }
+.next { margin:10px 0 0; padding:8px 10px; background:#E9F2FF; border-radius:6px; color:var(--ink); font-size:13px; }

@@ -150,3 +150,10 @@ app:
   runtime:
     name: nodejs22.x
   id: ari:cloud:ecosystem::app/73e18e01-6f06-4db7-906a-7432bbef9fb9
+  rovo:
+    tag: dtrail
+    description: Finds Jira decisions, flags quiet reversals, and checks proposals against a project ledger.
+    keywords:
+      - decision-ledger
+      - conflict-check
+      - jira

@@ -54,3 +54,51 @@ test('ledger search by topic', () => {
   const ledger = SEED_LEDGER.map((r, i) => makeRecord(r, i + 1));
   assert.equal(searchLedger('payment processor', ledger)[0].id, 'ENG-D001');
 });
+
+test('a single shared topic word is never a conflict', () => {
+  const ledger = [
+    makeRecord({ projectKey: 'ENG', issueKey: 'ENG-1', text: 'Keep checkout sessions in Redis.', rationale: 'Postgres added 40 ms p95 latency.', author: 'A' }, 1),
+  ];
+  const res = checkProposal('Redesign the checkout button on the marketing site', ledger);
+  assert.equal(res.verdict, 'clear');
+  if (res.matches.length) assert.equal(res.matches[0].level, 'low');
+});
+
+test('an empty ledger returns a clear verdict', () => {
+  const res = checkProposal('Move checkout sessions from Redis to Postgres', []);
+  assert.equal(res.verdict, 'clear');
+  assert.equal(res.matches.length, 0);
+});
+
+test('issue-summary words do not falsely supersede unrelated decisions', () => {
+  const t = buildTrail([
+    { id: 'd', source: 'description', issueKey: 'ENG-1', author: 'Sys', created: '2026-01-01', text: 'Session storage for the new checkout\nWe need to pick a store.' },
+    { id: 'a', source: 'comment', issueKey: 'ENG-1', author: 'A', created: '2026-01-02', text: 'Decision: keep checkout sessions in Redis because of latency.' },
+    { id: 'b', source: 'comment', issueKey: 'ENG-1', author: 'B', created: '2026-01-03', text: 'Decision: expire checkout sessions after 30 minutes because PCI reviews require it.' },
+  ]);
+  const redis = t.decisions.find((d) => /Redis/.test(d.text));
+  const expiry = t.decisions.find((d) => /30 minutes/.test(d.text));
+  assert.ok(redis && expiry);
+  assert.equal(redis.status, 'active');
+  assert.equal(expiry.status, 'active');
+});
+
+test('unlinked reversal is kept as an open item, and health score is capped', () => {
+  const t = buildTrail([
+    { id: 'a', author: 'A', created: '2026-01-01', text: 'Decision: use Postgres for analytics because the warehouse is already there.' },
+    { id: 'b', author: 'B', created: '2026-01-02', text: 'Change of plan: dropping the mobile redesign entirely.' },
+  ]);
+  assert.equal(t.decisions[0].status, 'active');
+  assert.ok(t.openQuestions.some((q) => /mobile redesign/i.test(q.text)));
+  assert.ok(t.health.score <= 100);
+  assert.ok(t.health.tips.length >= 1);
+});
+
+test('no decisions on an issue caps health at 60', () => {
+  const t = buildTrail([
+    { id: 'a', author: 'A', created: '2026-01-01', text: 'We should probably look at caching later.' },
+  ]);
+  assert.equal(t.decisions.length, 0);
+  assert.ok(t.health.score <= 60);
+});
+

@@ -16,9 +16,9 @@ Built for [Codegeist 2026](https://codegeist2026.devpost.com/), category **Apps 
 | Marks each decision **active**, **contested** (challenged later) or **superseded** (replaced by a newer decision) and scores decision health | Issue panel |
 | Pins a decision and its reason to a per-project ledger in Forge storage | Issue panel, `record-decision` action |
 | Checks a proposed change against the ledger: **conflict**, **review** or **clear**, with the matching decision, its reason and owner | "Check a change" tab, `check-proposal` action |
-| Searches the ledger by topic | Ledger tab, `search-decisions` action |
+| Searches the ledger by topic | Ledger tab (search box), `search-decisions` action |
 | **Decision Keeper** Rovo agent that uses the four actions | `rovo:agent` |
-| The four actions as MCP tools for Rovo Studio agents and external MCP clients | `rovo:mcp` |
+| The four actions as MCP tools for Rovo Studio agents and external MCP clients | `rovo:mcp`, plus an open-source skill at `skills/decision-trail/SKILL.md` |
 
 ![Check a change](docs/check-conflict.png)
 
@@ -58,6 +58,20 @@ forge install --site <your-site>.atlassian.net --product jira
 Open any Jira issue and choose **Decision Trail** in the issue's app panel. In Rovo chat, pick **Decision Keeper**.
 
 Write decisions the way teams already do: `Decision: … because …`, `We agreed to …`, `Let's go with …`, or the editor's native Decision block.
+
+## MCP tools and the skill file
+
+The `rovo:mcp` module ("Decision Trail MCP") exposes the same four actions as tools.
+
+- **Rovo Studio:** add the Decision Trail tools to a custom agent.
+- **Third-party MCP clients** (Cursor, Claude, and others): a site admin first enables external exposure (Atlassian Administration → Apps → Sites → the site → Connected apps → Decision Trail → turn the tools on). Then add this remote MCP server:
+
+  `https://mcp.atlassian.com/forge/73e18e01-6f06-4db7-906a-7432bbef9fb9`
+
+  The client opens an OAuth consent screen; pick the site where the app is installed. After that, call `check-proposal` before writing a change that might undo a team decision.
+- **Open-source skill:** `skills/decision-trail/SKILL.md` follows the Agent Skills format. Third-party agents can load it to learn when to use the four tools. The official Codegeist bonus for Atlassian MCP explicitly allows this combination.
+
+The manifest also sets `app.rovo` metadata (`tag: dtrail`) so agents can discover the tools. This field is required for `rovo:mcp` apps from 5 January 2027 (the first day of judging).
 
 ## Tests and local preview
 
