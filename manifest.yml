@@ -9,7 +9,9 @@ modules:
   rovo:agent:
     - key: decision-keeper
       name: Decision Keeper
-      description: Finds what your team already decided in Jira, flags decisions that were quietly reversed, and checks a new proposal against the project decision ledger before work starts.
+      description: Finds what your team already decided in Jira, flags decisions that
+        were quietly reversed, and checks a new proposal against the project
+        decision ledger before work starts.
       prompt: resource:agent-prompt;prompt.txt
       conversationStarters:
         - What was decided on this issue?
@@ -33,18 +35,23 @@ modules:
       name: Get issue decisions
       function: action-get-decisions
       actionVerb: GET
-      description: Returns every decision in a Jira issue thread (and up to five linked issues) with its status (active, contested or superseded), open questions, and a decision-health score.
+      description: Returns every decision in a Jira issue thread (and up to five
+        linked issues) with its status (active, contested or superseded), open
+        questions, and a decision-health score.
       inputs:
         issueKey:
           title: Issue key
           type: string
           required: false
-          description: Jira issue key such as ENG-42. Leave empty to use the issue the user is viewing.
+          description: Jira issue key such as ENG-42. Leave empty to use the issue the
+            user is viewing.
     - key: check-proposal
       name: Check proposal against decisions
       function: action-check-proposal
       actionVerb: GET
-      description: Checks a proposed change against the project's decision ledger and returns conflict, review or clear with the matching decisions. Use before work that might undo an earlier decision.
+      description: Checks a proposed change against the project's decision ledger and
+        returns conflict, review or clear with the matching decisions. Use
+        before work that might undo an earlier decision.
       inputs:
         proposal:
           title: Proposal
@@ -55,7 +62,8 @@ modules:
           title: Project key
           type: string
           required: false
-          description: Jira project key such as ENG. Leave empty to use the current issue's project.
+          description: Jira project key such as ENG. Leave empty to use the current
+            issue's project.
         issueKey:
           title: Issue key
           type: string
@@ -65,7 +73,8 @@ modules:
       name: Record decision
       function: action-record-decision
       actionVerb: CREATE
-      description: Adds a decision and its reason to the project's decision ledger. Only call this when the user explicitly asks to record a decision.
+      description: Adds a decision and its reason to the project's decision ledger.
+        Only call this when the user explicitly asks to record a decision.
       inputs:
         decision:
           title: Decision
@@ -91,7 +100,8 @@ modules:
       name: Search decision ledger
       function: action-search-decisions
       actionVerb: GET
-      description: Searches the project's decision ledger by topic words and returns matching decisions with their reasons.
+      description: Searches the project's decision ledger by topic words and returns
+        matching decisions with their reasons.
       inputs:
         query:
           title: Topic
@@ -131,5 +141,4 @@ permissions:
 app:
   runtime:
     name: nodejs22.x
-  # Replace with the id printed by `forge register` (see README).
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/73e18e01-6f06-4db7-906a-7432bbef9fb9
