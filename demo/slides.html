@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;width:1280px;height:720px;font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans",Ubuntu,sans-serif;color:#172B4D;background:linear-gradient(135deg,#fff 0%,#E9F2FF 100%)}
+.s{display:none;padding:70px 90px;height:720px;box-sizing:border-box}
+.s.on{display:block}
+h1{font-size:54px;margin:0 0 18px} h2{font-size:38px;margin:0 0 26px}
+p,li{font-size:25px;line-height:1.5} .sub{color:#44546F;font-size:28px}
+.tag{display:inline-block;background:#0C66E4;color:#fff;padding:6px 14px;border-radius:6px;font-size:20px;margin-right:8px}
+pre{background:#172B4D;color:#E9F2FF;padding:16px 20px;border-radius:10px;font-size:15px;line-height:1.35;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+.cols{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:36px}
+.q{font-size:30px;font-style:italic;color:#44546F;border-left:6px solid #E2B203;padding-left:20px;margin:24px 0}
+</style></head><body>
+<div class="s" id="title"><div style="margin-top:110px"><span class="tag">Forge</span><span class="tag">Jira</span><span class="tag">Rovo agent</span><span class="tag">Rovo MCP</span></div>
+<h1 style="margin-top:28px">Decision Trail</h1><p class="sub">Stop re-arguing what your team already decided.</p></div>
+<div class="s" id="problem"><h2>The problem</h2>
+<p class="q">“Wait, didn't we already decide this?”</p>
+<ul><li>Decisions live in comment number 14 of a Jira thread.</li><li>Someone new reverses one without knowing the reason.</li><li>The team pays for the same debate, or the same outage, twice.</li></ul></div>
+<div class="s" id="agent"><h2>Built for agents too: Rovo agent + MCP tools</h2><div class="cols"><div>
+<ul style="margin-top:0"><li><b>Decision Keeper</b> Rovo agent</li><li>4 actions, also exposed through <b>rovo:mcp</b>:<br>get-issue-decisions<br>check-proposal<br>record-decision<br>search-decisions</li><li>Any MCP client (Claude, Cursor…) can ask “does this change undo a decision?” before it writes code.</li></ul></div>
+<div><p style="font-size:18px;margin:0 0 6px;color:#44546F">get-issue-decisions on the sample thread:</p><pre id="json"></pre></div></div></div>
+<div class="s" id="how"><h2>How it works</h2><ul>
+<li>Reads the issue, its comments and up to 5 linked issues <b>as the current user</b>.</li>
+<li>Finds decisions, reversals and open questions with deterministic rules: no LLM bill, same answer every time.</li>
+<li>Marks each decision active, contested or superseded, and scores decision health.</li>
+<li>Pinned decisions go to a per-project ledger in Forge storage. Proposals are checked against it.</li>
+<li>Runs entirely on Forge. No external servers, no data leaves Atlassian.</li></ul></div>
+<div class="s" id="close"><div style="margin-top:120px"><h1>Decision Trail</h1><p class="sub">Know what was decided, why, and when someone is about to undo it.</p>
+<p style="font-size:22px;color:#44546F;margin-top:40px">Apps for Software Teams · Best Agents · Best app with Atlassian MCP<br>Open source: github.com/frog81341/decision-trail</p></div></div>
+<script>
+fetch('tool-output.json').then(r=>r.json()).then(j=>{document.getElementById('json').textContent=JSON.stringify(j,null,1)});
+const id=location.hash.slice(1)||'title';document.getElementById(id).classList.add('on');
+</script></body></html>

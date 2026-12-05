@@ -1,0 +1,25 @@
+{
+ "ok": true,
+ "issueKey": "ENG-142",
+ "health": {
+  "score": 66,
+  "label": "Needs attention"
+ },
+ "decisions": [
+  {
+   "status": "active",
+   "text": "We agreed to run the checkout load test at 2k\u2026",
+   "author": "Marco Rossi"
+  },
+  {
+   "status": "contested",
+   "text": "Decision: we keep checkout sessions in Redis b\u2026",
+   "author": "Marco Rossi"
+  },
+  {
+   "status": "active",
+   "text": "We agreed to expire checkout sessions after 30\u2026",
+   "author": "Aiko Tanaka"
+  }
+ ]
+}

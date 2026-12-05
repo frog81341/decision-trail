@@ -1,0 +1,135 @@
+modules:
+  jira:issuePanel:
+    - key: decision-trail-panel
+      resource: panel
+      resolver:
+        function: panel-resolver
+      title: Decision Trail
+      icon: resource:panel;icon.svg
+  rovo:agent:
+    - key: decision-keeper
+      name: Decision Keeper
+      description: Finds what your team already decided in Jira, flags decisions that were quietly reversed, and checks a new proposal against the project decision ledger before work starts.
+      prompt: resource:agent-prompt;prompt.txt
+      conversationStarters:
+        - What was decided on this issue?
+        - Does this proposal contradict an earlier decision?
+        - Record this as a decision with the reason
+      actions:
+        - get-issue-decisions
+        - check-proposal
+        - record-decision
+        - search-decisions
+  rovo:mcp:
+    - key: decision-trail-mcp
+      name: Decision Trail MCP
+      tools:
+        - get-issue-decisions
+        - check-proposal
+        - record-decision
+        - search-decisions
+  action:
+    - key: get-issue-decisions
+      name: Get issue decisions
+      function: action-get-decisions
+      actionVerb: GET
+      description: Returns every decision in a Jira issue thread (and up to five linked issues) with its status (active, contested or superseded), open questions, and a decision-health score.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key such as ENG-42. Leave empty to use the issue the user is viewing.
+    - key: check-proposal
+      name: Check proposal against decisions
+      function: action-check-proposal
+      actionVerb: GET
+      description: Checks a proposed change against the project's decision ledger and returns conflict, review or clear with the matching decisions. Use before work that might undo an earlier decision.
+      inputs:
+        proposal:
+          title: Proposal
+          type: string
+          required: true
+          description: The change being proposed, in plain words.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key such as ENG. Leave empty to use the current issue's project.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Optional issue key, used to infer the project.
+    - key: record-decision
+      name: Record decision
+      function: action-record-decision
+      actionVerb: CREATE
+      description: Adds a decision and its reason to the project's decision ledger. Only call this when the user explicitly asks to record a decision.
+      inputs:
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: What was decided, in one sentence.
+        rationale:
+          title: Reason
+          type: string
+          required: false
+          description: Why it was decided.
+        decidedBy:
+          title: Decided by
+          type: string
+          required: false
+          description: Who made the decision.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Issue the decision belongs to. Leave empty to use the current issue.
+    - key: search-decisions
+      name: Search decision ledger
+      function: action-search-decisions
+      actionVerb: GET
+      description: Searches the project's decision ledger by topic words and returns matching decisions with their reasons.
+      inputs:
+        query:
+          title: Topic
+          type: string
+          required: true
+          description: Topic words such as "database migration" or "auth provider".
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key. Leave empty to use the current issue's project.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Optional issue key, used to infer the project.
+  function:
+    - key: panel-resolver
+      handler: index.handler
+    - key: action-get-decisions
+      handler: index.getIssueDecisions
+    - key: action-check-proposal
+      handler: index.checkProposal
+    - key: action-record-decision
+      handler: index.recordDecision
+    - key: action-search-decisions
+      handler: index.searchDecisions
+resources:
+  - key: panel
+    path: static/panel/build
+  - key: agent-prompt
+    path: resource/agent
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app
+app:
+  runtime:
+    name: nodejs22.x
+  # Replace with the id printed by `forge register` (see README).
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000

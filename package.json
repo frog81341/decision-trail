@@ -1,0 +1,23 @@
+{
+  "name": "decision-trail",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Forge app for Jira: finds decisions in issue threads, flags quiet reversals, and checks proposals against a project decision ledger. Rovo agent + MCP tools.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build:panel": "node static/panel/build.mjs",
+    "build:demo": "node static/panel/build.mjs --demo",
+    "lint": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "^6.0.0",
+    "@forge/kvs": "^1.0.0",
+    "@forge/resolver": "^1.6.0"
+  },
+  "devDependencies": {
+    "@forge/bridge": "^5.0.0",
+    "esbuild": "^0.25.0"
+  }
+}
