@@ -6,6 +6,14 @@ modules:
         function: panel-resolver
       title: Decision Trail
       icon: resource:panel;icon.svg
+  jira:issueGlance:
+    - key: decision-trail-glance
+      resource: panel
+      resolver:
+        function: panel-resolver
+      title: Decision Trail
+      label: Open the decision trail
+      icon: resource:panel;icon.svg
   rovo:agent:
     - key: decision-keeper
       name: Decision Keeper

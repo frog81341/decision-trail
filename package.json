@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "description": "Forge app for Jira: finds decisions in issue threads, flags quiet reversals, and checks proposals against a project decision ledger. Rovo agent + MCP tools.",
-  "type": "module",
   "license": "MIT",
   "scripts": {
     "test": "node --test test/*.test.js",

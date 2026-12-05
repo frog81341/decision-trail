@@ -1,4 +1,4 @@
-import api, { route } from '@forge/api';
+import { asApp, asUser, route } from '@forge/api';
 import { adfToText } from './core/adf.js';
 
 async function getJson(res) {
@@ -10,11 +10,14 @@ async function getJson(res) {
 }
 
 // Reads as the current user so the app never shows text the user cannot already see.
+let useApp = false;
 function jira(path) {
-  return api.asUser().requestJira(path, { headers: { Accept: 'application/json' } });
+  const who = useApp ? asApp() : asUser();
+  return who.requestJira(path, { headers: { Accept: 'application/json' } });
 }
 
-export async function loadIssueEntries(issueKey, { includeLinked = true } = {}) {
+export async function loadIssueEntries(issueKey, { includeLinked = true, asApp: app = false } = {}) {
+  useApp = app;
   const issue = await getJson(await jira(route`/rest/api/3/issue/${issueKey}?fields=summary,description,issuelinks,project,created,reporter`));
   const base = issue.self ? issue.self.split('/rest/')[0] : '';
   const entries = [];

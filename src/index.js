@@ -1,9 +1,11 @@
-import Resolver from '@forge/resolver';
+import * as ResolverModule from '@forge/resolver';
 import {
   checkAgainstLedger, ledgerSearch, listRecords, pickIssueKey, pinDecision, projectOf, setStatus, trailForIssue,
 } from './service.js';
 
 // ---------- Issue panel (Custom UI) ----------
+// Forge bundles @forge/resolver as CommonJS; accept either interop shape.
+const Resolver = ResolverModule.default?.default || ResolverModule.default || ResolverModule;
 const resolver = new Resolver();
 
 resolver.define('getTrail', async ({ context }) => {
